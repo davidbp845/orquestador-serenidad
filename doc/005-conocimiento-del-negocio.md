@@ -27,6 +27,8 @@ de ingesta (ver `README.md`), el mismo patrón que `.env.example` → `.env`.
 
 ## Cómo llega una nota al RAG: la ingesta
 
+<img src="assets/rag_obsidian_pipeline.svg" alt="Diagrama del pipeline RAG: fase de ingesta (leer vault, trocear fragmentos, generar embeddings e indexar en Chroma) y fase de consulta (comparar la pregunta contra los embeddings, recuperar los fragmentos más similares y pasarlos como contexto al LLM)" width="100%" />
+
 `python -m adapters.out.obsidian_ingest --vault ./vault_negocio`
 (`adapters/out/obsidian_ingest.py`) recorre todos los `.md` del vault,
 separa el frontmatter YAML del contenido (librería `python-frontmatter`), y
@@ -88,6 +90,8 @@ caso de uso: `obsidian_ingest.py` no filtra nada al indexar, y Chroma no sabe
 que existe esa regla.
 
 ## El mismo vault, dos consumidores: RAG y web pública
+
+<img src="assets/vault_alimenta_web_y_rag.svg" alt="Diagrama: un único vault de Obsidian alimenta dos pipelines distintos, la generación del sitio Astro (content collections → páginas) y la ingesta al vector store para el RAG del agente (obsidian_ingest.py → respuestas contextualizadas)" width="100%" />
 
 `frontend/src/content.config.ts` define una content collection de Astro
 (`vault`) que lee `vault_negocio/` directamente vía el loader `glob()` —

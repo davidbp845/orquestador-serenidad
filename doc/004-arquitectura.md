@@ -1,5 +1,7 @@
 # Arquitectura: hexagonal, puertos y adaptadores
 
+<img src="assets/arquitectura_hexagonal_orquestador.svg" alt="Diagrama de arquitectura: los canales de entrada (chat web, Telegram, panel interno) conectan con el orquestador de agentes, que habla con el dominio hexagonal (reservas, pedidos, clientes) apoyado en adaptadores de salida (RAG con Obsidian, LLM, persistencia)" width="100%" />
+
 ## La regla de una sola frase
 
 Las dependencias apuntan siempre hacia dentro: `adapters/` puede importar de
@@ -12,6 +14,8 @@ por otra base de datos, o Anthropic por Cohere, es escribir una clase nueva
 que cumpla el mismo contrato, sin tocar el dominio ni el orquestador.
 
 ## Las cuatro capas, de dentro hacia fuera
+
+<img src="assets/nucleo_puertos_adaptadores.svg" alt="Diagrama de puertos y adaptadores: las reglas del negocio en el centro, conectadas mediante enchufes estándar (puertos) a piezas externas intercambiables — el LLM, el calendario, el chat y la base de datos" width="100%" />
 
 ### `domain/` — las reglas del negocio, sin nada más
 
@@ -108,6 +112,8 @@ fichero que necesita saberlo.
 
 ## El camino completo de un mensaje de chat
 
+<img src="assets/flujo_de_un_mensaje.svg" alt="Diagrama de flujo: un mensaje del cliente pasa por la puerta de entrada (web o Telegram), el orquestador decide qué hacer repartiendo entre el LLM (que entiende el lenguaje) y el dominio (que aplica las reglas), y vuelve como respuesta" width="100%" />
+
 1. **Entrada**: `POST /chat` con `{"usuario_id": ..., "mensaje": ...}`
    (`adapters/in_/fastapi_app.py:62`), o un mensaje de Telegram
    (`adapters/in_/telegram_bot.py:24`). El adaptador obtiene la
@@ -138,6 +144,8 @@ fichero que necesita saberlo.
 8. **Salida**: el adaptador de entrada persiste la sesión actualizada
    (`RepositorioSesiones.guardar()`) y devuelve la respuesta en el formato de
    su canal.
+
+<img src="assets/bucle_orquestador_agente.svg" alt="Diagrama del bucle del orquestador: el mensaje llega al LLM junto con las tools disponibles; si el LLM pide una tool se ejecuta contra el dominio y el resultado vuelve al LLM, si no el texto generado es la respuesta final" width="100%" />
 
 `responder_stream()` (`application/orchestrator.py:89`) es el mismo bucle,
 pero cada llamada al LLM es a `generar_respuesta_stream()`, que va emitiendo
