@@ -1,3 +1,6 @@
+[server]
+port = 8508
+
 [client]
 # Oculta el botón "Deploy" (a Streamlit Community Cloud) y el menú de
 # hamburguesa por defecto de la barra superior: panel_empleados/ es una
